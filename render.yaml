@@ -1,0 +1,26 @@
+# Applying this Blueprint provisions paid resources. Review the quote first.
+services:
+  - type: web
+    name: voice2govt-app
+    runtime: node
+    plan: "0.5c-512mb"
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: npm run check && npm test
+    startCommand: node backend/server.js
+    healthCheckPath: /api/health
+    disk:
+      name: voice2govt-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
