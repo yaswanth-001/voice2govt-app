@@ -1,0 +1,17 @@
+.env
+.env.*
+node_modules/
+data/
+*.json
+!package.json
+!package-lock.json
+*.tmp
+*.log
+*.zip
+*.bak
+*.pem
+*.key
+*.sqlite*
+*.db
+desktop.ini
+.DS_Store
