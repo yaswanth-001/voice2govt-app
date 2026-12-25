@@ -63,9 +63,13 @@ test('HTTP service on the host port, isolated storage and session lifecycle', {t
   await start({JWT_SECRET:''},'JWT_SECRET');
   await start({PORT:'99999'},'PORT');
   await start({DATA_DIR:''},'DATA_DIR');
+  await start({RAILWAY_SERVICE_ID:'test'},'persistent Railway volume');
+  await start({RAILWAY_SERVICE_ID:'test',RAILWAY_VOLUME_MOUNT_PATH:join(data,'other')},'persistent Railway volume');
   await start({PUBLIC_ORIGIN:'http://voice.example.org'},'PUBLIC_ORIGIN');
   await start({INITIAL_ADMIN_PASSWORD:''},'No database found');
-  await start();
+  const railway = {RAILWAY_SERVICE_ID:'test',RAILWAY_PUBLIC_DOMAIN:'voice.example.org',
+    RENDER_EXTERNAL_URL:'',DATA_DIR:'',RAILWAY_VOLUME_MOUNT_PATH:data};
+  await start(railway);
   assert.equal((await request('/api/health')).status,200);
   const home = await request('/');
   assert.equal(home.status,200);

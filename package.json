@@ -7,7 +7,7 @@
   "engines": { "node": ">=22.16.0 <23" },
   "scripts": {
     "start": "node backend/server.js",
-    "check": "node --check backend/server.js && node --check backend/workflow.js && node --check backend/db.js && node --check backend/config.js && node --check backend/auth.js && node --check web/app.js",
+    "check": "node --check backend/server.js && node --check backend/workflow.js && node --check backend/db.js && node --check backend/config.js && node --check backend/auth.js && node --check frontend/app.js",
     "test": "node --test workflow.test.js deployment.test.js"
   }
 }
