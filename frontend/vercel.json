@@ -3,8 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://voice2govt-backend.onrender.com/api/:path*"
-    }
+"destination": "https://voice2govt-app.onrender.com/api/:path*"    }
   ],
   "headers": [
     {
