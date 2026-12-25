@@ -19,7 +19,8 @@ export const secret = env.JWT_SECRET;
 if (!secret || secret.trim().length < 32 || secret.startsWith('replace-with-')) {
   throw new Error('Set JWT_SECRET to a private random value of at least 32 characters.');
 }
-export const origin = env.PUBLIC_ORIGIN || env.RENDER_EXTERNAL_URL;
+const railwayOrigin = env.RAILWAY_PUBLIC_DOMAIN && 'https://' + env.RAILWAY_PUBLIC_DOMAIN;
+export const origin = env.PUBLIC_ORIGIN || railwayOrigin || env.RENDER_EXTERNAL_URL;
 if (!origin || !origin.startsWith('https://') || new URL(origin).origin !== origin) {
   throw new Error('Set an HTTPS PUBLIC_ORIGIN without a path or trailing slash.');
 }
@@ -27,8 +28,13 @@ if (!!env.RECAPTCHA_SITE_KEY !== !!env.RECAPTCHA_SECRET_KEY) {
   throw new Error('Supply both reCAPTCHA keys or leave both unset.');
 }
 const root = fileURLToPath(new URL('../', import.meta.url));
-if (!env.DATA_DIR || !path.isAbsolute(env.DATA_DIR)) throw new Error('An absolute DATA_DIR is required.');
-export const dataDirectory = path.resolve(env.DATA_DIR);
+const volume = env.RAILWAY_VOLUME_MOUNT_PATH;
+const storage = env.DATA_DIR || volume;
+if (env.RAILWAY_SERVICE_ID && (!volume || path.resolve(volume) !== path.resolve(storage))) {
+  throw new Error('Mount a persistent Railway volume and use its mount path for DATA_DIR.');
+}
+if (!storage || !path.isAbsolute(storage)) throw new Error('An absolute DATA_DIR is required.');
+export const dataDirectory = path.resolve(storage);
 const relative = path.relative(root, dataDirectory);
 if (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
   throw new Error('DATA_DIR must be outside the application tree.');

@@ -9,7 +9,7 @@ import { createRequestId, createSession, getSessionUserId, getToken, hashPasswor
 import { id, readDatabase, updateDatabase, initializeStorage, storageReady } from './db.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const webDirectory = path.join(root, '..', 'web');
+const webDirectory = path.join(root, '..', 'frontend');
 import {roles, permissions} from './db.js';
 import {check, local, district, visible, present, assignArea, manage, activities, workflow} from './workflow.js';
 
