@@ -20,7 +20,7 @@ test('Six-role complaint lifecycle in an isolated database',async t=>{
   Object.assign(process.env,{
     INITIAL_ADMIN_EMAIL:'admin@example.org',INITIAL_ADMIN_PASSWORD:password,DATA_DIR:storage,
     JWT_SECRET:randomBytes(48).toString('hex'), PUBLIC_ORIGIN:'https://test.invalid',
-    RENDER:'false',RECAPTCHA_SECRET_KEY:'',RECAPTCHA_SITE_KEY:'',PORT:'4173',JWT_TTL_SECONDS:'3600'
+    RENDER:'false',RAILWAY_SERVICE_ID:'',RAILWAY_VOLUME_MOUNT_PATH:'',RECAPTCHA_SECRET_KEY:'',RECAPTCHA_SITE_KEY:'',PORT:'4173',JWT_TTL_SECONDS:'3600'
   });
   const {initializeStorage}=await import(pathToFileURL(join(dir,'backend','db.js')));
   await initializeStorage();

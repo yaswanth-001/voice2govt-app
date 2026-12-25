@@ -6,7 +6,16 @@ The intended repository is [yaswanth-001/voice2govt-app](https://github.com/yasw
 
 The included [Render Blueprint](https://render.com/docs/blueprint-spec) is a proposed configuration. Applying it creates paid resources and starts a deployment. Storing the file in Git alone does not require a Render account. Check for existing deployment integrations before pushing.
 
-## Hosting and cost
+## Railway
+
+Connect the repository root to one Node service. The frontend and backend use the same domain. The included railway.toml runs the checks, starts Node and sets the health check. Review the account's usage and billing limits before deploying.
+
+1. Use one replica and attach a persistent volume at /var/data. The application reads RAILWAY_VOLUME_MOUNT_PATH automatically. If DATA_DIR is set it must match the mount path.
+2. In Public Networking generate a public domain. The server uses RAILWAY_PUBLIC_DOMAIN and PORT automatically. For a custom domain set PUBLIC_ORIGIN to the exact HTTPS origin with no trailing slash.
+3. In the service variables set NODE_ENV to production and set JWT_SECRET to a stable random secret of at least 32 characters. For a new empty volume only, supply INITIAL_ADMIN_EMAIL and a unique INITIAL_ADMIN_PASSWORD of 20 to 128 characters. Keep all private values out of Git.
+4. Deploy and check /api/health over HTTPS. Sign in, remove the two INITIAL_ADMIN variables and redeploy. Verify the login still works and create an area in Admin settings before registration. Follow the verification and storage guidance below.
+
+## Render alternative and cost
 
 Use one paid Render Node web service with 0.5 CPU and 512 MB RAM plus a 1 GB persistent disk. Budget about USD 7.25/month for these two resources at USD 7/month and USD 0.25/GB/month. Check [current pricing](https://render.com/pricing) and the preview before approval. Taxes, extra usage and upgrades can add costs. You need access to the GitHub repository, permission to connect it, and a Render account with a valid payment method. The default onrender.com address includes managed HTTPS. A purchased domain is optional.
 

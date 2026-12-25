@@ -4,6 +4,10 @@ Voice2Govt is an independent student project for reporting local issues and trac
 
 ## What runs
 
+- [Frontend](frontend/) contains the browser interface, forms and voice recorder.
+- [Backend](backend/) serves the interface and handles authentication, reports and assignments.
+- Both run at one HTTPS address. The website opens at `/` and its service health check is `/api/health`.
+
 A single Node.js process serves the existing browser interface and the same-origin HTTP API. The UI uses JavaScript, HTML and CSS. The server uses built-in Node modules. No third-party npm packages are required.
 
 Citizens can file reports, attach evidence, record voice notes and give feedback. Volunteers assist residents. Mediators review cases, assign work and verify completion. Department Workers report progress. Collectors coordinate escalations and record funding references. Admins configure locations, permissions and staff access. A funding reference does not authorize expenditure or transfer money.
@@ -23,6 +27,6 @@ The tests use disposable directories, generated secrets and isolated test record
 
 ## Deployment
 
-Use a Node web service with HTTPS and a persistent disk. GitHub Pages cannot run this server. See [DEPLOY.md](DEPLOY.md) for the Render configuration, first sign-in, costs and operational limits.
+Use a Node web service with HTTPS and a persistent disk. GitHub Pages cannot run this server. See [DEPLOY.md](DEPLOY.md) for Railway and Render setup, first sign-in and operational limits.
 
 Keep personal data, recordings, local databases, credentials, and environment files out of Git. Use only non-sensitive test material until the installation has appropriate privacy and security controls.
