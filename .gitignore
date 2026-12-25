@@ -15,3 +15,5 @@ data/
 *.db
 desktop.ini
 .DS_Store
+!frontend/vercel.json
+/voice2govt-backend.txt

@@ -302,7 +302,26 @@ async function boot() {
   render();
 }
 
-boot();
+async function connectServer() {
+  const deadline = Date.now() + 150000;
+  app.innerHTML = '<main class="server-wake" role="status" aria-live="polite"><div class="server-wake-card"><span class="brand-mark">V</span><h1>Voice2Govt</h1><p id="wake-status">Connecting to our secure server…</p><div class="wake-progress" aria-hidden="true"></div><small>First visits after inactivity may take about a minute.</small></div></main>';
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch('/api/health', {cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if (response.ok && (await response.json()).ok === true) {
+        await boot();
+        return;
+      }
+    } catch {}
+    const label = document.querySelector('#wake-status');
+    if (label) label.textContent = 'Server is waking up. Please wait…';
+    await new Promise(resolve => setTimeout(resolve, 2500));
+  }
+  app.innerHTML = '<main class="server-wake"><div class="server-wake-card"><span class="brand-mark">V</span><h1>Server unavailable</h1><p>The server is taking longer than expected. Try again when you are ready.</p><button id="wake-retry" type="button">Retry connection</button></div></main>';
+  document.querySelector('#wake-retry').addEventListener('click',connectServer,{once:true});
+}
+
+connectServer();
 
 function unread() {
   return state.notifications.filter((item) => !item.read).length;

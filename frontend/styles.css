@@ -2394,3 +2394,13 @@ summary {cursor:pointer;color:#195944;font-size:14px;font-weight:600;padding:6px
   .issue-card h4,.issue-card p {white-space:normal;overflow-wrap:anywhere}
   .issue-detail .surface-head > div {min-width:0}
 }
+/* Startup screen shown while the API becomes available. */
+.server-wake{min-height:100vh;display:grid;place-items:center;padding:24px;background:#f1f5f2;color:#16382f}
+.server-wake-card{width:min(100%,420px);background:white;border:1px solid #dce7df;border-radius:20px;padding:36px;text-align:center;box-shadow:0 14px 40px #16382f12;display:grid;gap:16px;justify-items:center}
+.server-wake-card h1,.server-wake-card p{margin:0}
+.server-wake-card small{color:#52675e}
+.wake-progress{height:5px;background:#dce7df;border-radius:999px;width:100%;overflow:hidden}
+.wake-progress:before{content:'';display:block;height:100%;width:35%;border-radius:inherit;background:#26765c;animation:wake 1.5s ease-in-out infinite}
+@keyframes wake{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media(prefers-reduced-motion:reduce){.wake-progress:before{animation:none;width:100%}}
+#wake-retry{background:#16382f;color:white;padding:12px 20px;border:0;border-radius:8px;cursor:pointer}

@@ -5,12 +5,13 @@ import {pathToFileURL} from 'node:url';
 import {Readable} from 'node:stream';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {copyTestBackend} from './tests/copy-backend.js';
 import {randomBytes} from 'node:crypto';
 
 test('Six-role complaint lifecycle in an isolated database',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'voice2govt-'));
   t.after(()=>rm(dir,{recursive:true,force:true}));
-  for(const file of ['backend','package.json'])await cp(file,join(dir,file),{recursive:true});
+  await copyTestBackend(dir);
   const server=join(dir,'backend','server.js');
   // Isolate the email DNS lookup only in this temporary test copy.
   await writeFile(server,(await readFile(server,'utf8')).replace('await resolveMx(domain)','[{exchange:"test"}]'));
@@ -18,7 +19,7 @@ test('Six-role complaint lifecycle in an isolated database',async t=>{
   const storage=await mkdtemp(join(tmpdir(),'voice2govt-data-'));
   t.after(()=>rm(storage,{recursive:true,force:true}));
   Object.assign(process.env,{
-    INITIAL_ADMIN_EMAIL:'admin@example.org',INITIAL_ADMIN_PASSWORD:password,DATA_DIR:storage,
+    INITIAL_ADMIN_EMAIL:'admin@example.org',INITIAL_ADMIN_PASSWORD:password,TEST_DATA_DIR:storage,DATABASE_URL:'postgresql://test:test@localhost/test',
     JWT_SECRET:randomBytes(48).toString('hex'), PUBLIC_ORIGIN:'https://test.invalid',
     RENDER:'false',RAILWAY_SERVICE_ID:'',RAILWAY_VOLUME_MOUNT_PATH:'',RECAPTCHA_SECRET_KEY:'',RECAPTCHA_SITE_KEY:'',PORT:'4173',JWT_TTL_SECONDS:'3600'
   });

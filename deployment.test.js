@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {copyTestBackend} from './tests/copy-backend.js';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
@@ -19,13 +20,15 @@ async function availablePort() {
 test('HTTP service on the host port, isolated storage and session lifecycle', {timeout:60000}, async t=>{
   const data = await mkdtemp(join(tmpdir(),'voice-storage-'));
   const file = join(data,'db.json');
+  const dir = await mkdtemp(join(tmpdir(),'voice-app-'));
+  await copyTestBackend(dir,true);
   const port = await availablePort();
   const base = 'http://127.0.0.1:'+port;
   const origin = 'https://voice.example.org';
   const password = randomBytes(25).toString('hex');
   const env = {
     PATH:process.env.PATH, SystemRoot:process.env.SystemRoot || '', NODE_ENV:'production',
-    PORT:port, DATA_DIR:data, RENDER_EXTERNAL_URL:origin,
+    PORT:port, TEST_DATA_DIR:data, DATABASE_URL:'postgresql://test:test@localhost/test', RENDER_EXTERNAL_URL:origin,
     JWT_SECRET:randomBytes(48).toString('hex'), JWT_TTL_SECONDS:'1800',
     INITIAL_ADMIN_EMAIL:'owner@example.org', INITIAL_ADMIN_PASSWORD:password
   };
@@ -37,16 +40,16 @@ test('HTTP service on the host port, isolated storage and session lifecycle', {t
       await done;
     }
   }
-  t.after(async()=>{await stop();await rm(data,{recursive:true,force:true});});
+  t.after(async()=>{await stop();await rm(data,{recursive:true,force:true});await rm(dir,{recursive:true,force:true});});
 
   async function start(extra={}, expectedFailure='') {
-    child = spawn(process.execPath, ['backend/server.js'], {env:{...env,...extra}, windowsHide:true});
+    child = spawn(process.execPath, ['backend/server.js'], {cwd:dir,env:{...env,...extra}, windowsHide:true});
     let errors='';
     child.stderr.on('data',chunk=>{errors+=chunk;});
     const result = await new Promise((resolve,reject)=>{
       child.once('error',reject);
       child.once('exit',code=>resolve(code));
-      child.stdout.once('data',chunk=>resolve(chunk.toString().trim()));
+      let out=''; child.stdout.on('data',chunk=>{out+=chunk; if(out.includes('Voice2Govt listening on port '+port))resolve('Voice2Govt listening on port '+port);});
     });
     if (expectedFailure) {
       assert.equal(typeof result,'number');
@@ -62,14 +65,10 @@ test('HTTP service on the host port, isolated storage and session lifecycle', {t
   }
   await start({JWT_SECRET:''},'JWT_SECRET');
   await start({PORT:'99999'},'PORT');
-  await start({DATA_DIR:''},'DATA_DIR');
-  await start({RAILWAY_SERVICE_ID:'test'},'persistent Railway volume');
-  await start({RAILWAY_SERVICE_ID:'test',RAILWAY_VOLUME_MOUNT_PATH:join(data,'other')},'persistent Railway volume');
+  await start({DATABASE_URL:''},'DATABASE_URL');
   await start({PUBLIC_ORIGIN:'http://voice.example.org'},'PUBLIC_ORIGIN');
-  await start({INITIAL_ADMIN_PASSWORD:''},'No database found');
-  const railway = {RAILWAY_SERVICE_ID:'test',RAILWAY_PUBLIC_DOMAIN:'voice.example.org',
-    RENDER_EXTERNAL_URL:'',DATA_DIR:'',RAILWAY_VOLUME_MOUNT_PATH:data};
-  await start(railway);
+  await start({INITIAL_ADMIN_PASSWORD:''},'Valid initial admin credentials');
+  await start();
   assert.equal((await request('/api/health')).status,200);
   const home = await request('/');
   assert.equal(home.status,200);

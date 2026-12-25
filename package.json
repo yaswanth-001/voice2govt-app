@@ -4,10 +4,17 @@
   "private": true,
   "description": "Voice2Govt civic communication platform",
   "type": "module",
-  "engines": { "node": ">=22.16.0 <23" },
+  "engines": {
+    "node": ">=22.16.0 <23"
+  },
   "scripts": {
     "start": "node backend/server.js",
     "check": "node --check backend/server.js && node --check backend/workflow.js && node --check backend/db.js && node --check backend/config.js && node --check backend/auth.js && node --check frontend/app.js",
-    "test": "node --test workflow.test.js deployment.test.js"
+    "test": "node --test workflow.test.js deployment.test.js",
+    "verify:neon": "node verify-neon.js"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
   }
 }
